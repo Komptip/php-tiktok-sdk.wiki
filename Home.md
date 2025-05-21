@@ -1,0 +1,1 @@
+Welcome to the php-tiktok-sdk library wiki!
