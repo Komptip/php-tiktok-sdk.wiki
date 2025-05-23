@@ -121,5 +121,5 @@ $basicInfo = $service->getUserInfo(
 - To access profile information, you need the `user.info.profile` scope
 
 **Available Resources**:
-- [[Complete list of authorization scopes](https://developers.tiktok.com/doc/tiktok-api-v1-user-info)](https://developers.tiktok.com/doc/tiktok-api-v1-user-info)
-- [[All available user fields](https://github.com/Komptip/php-tiktok-sdk/blob/main/src/UserField.php)](https://github.com/Komptip/php-tiktok-sdk/blob/main/src/UserField.php)
+- [Complete list of authorization scopes](https://developers.tiktok.com/doc/tiktok-api-v1-user-info)
+- [All available user fields](https://github.com/Komptip/php-tiktok-sdk/blob/main/src/UserField.php)
