@@ -81,3 +81,7 @@ $service->createAuthUrl(
     redirectUri: 'https://example.com/callback'
 );
 ```
+
+### Using custom HTTP client
+
+If you want to use a custom HTTP client, you can extend the `PhpTiktokSdk` class and override the `createHttpClient`, `makeGetRequest` and `makePostRequest` methods. All HTTP-related logic is encapsulated in these methods. Example of custom HTTP client can be found in [`src/MockablePhpTiktokSdk.php`](https://github.com/Komptip/php-tiktok-sdk/blob/main/src/MockablePhpTiktokSdk.php).
