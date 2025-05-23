@@ -1,31 +1,43 @@
-# Configuration and basic usage
+# Configuration and Basic Usage
 
-### Getting TikTok Client Key and Client Secret and configuring TikTok developer account
+## Setting Up Your TikTok Developer Account
 
-For properly using this package you need to get TikTok Client Key and Client Secret. For that you will need follow this few simple steps:
+To use this package, you'll need to obtain TikTok Client Key and Client Secret credentials by setting up a TikTok developer account.
 
-1. Create a TikTok for Developers account. You can do that [here](https://developers.tiktok.com/).
-2. Go to a dashboard and create a new app.
-3. For development purposes we recommend to switch to sandbox mode. You can do that in the app settings in top left corner.
-4. In **App Details** section of your app you will find your Client Key and Client Secret.
+### Step 1: Create Your Developer Account
+Visit the [[TikTok for Developers](https://developers.tiktok.com/)](https://developers.tiktok.com/) portal and create a new account.
 
-![](https://github.com/Komptip/php-tiktok-sdk/blob/main/wiki-media/tiktok-app-dashboard.png?raw=true)
+### Step 2: Create a New App
+Navigate to your dashboard and create a new application.
 
-5. In **Products** section of your app dashboard you also will need to add valid Redirect URL. This is the URL where TikTok will redirect user after they authorize your app. You can add multiple redirect URLs. You will not be able to use redirect URLs that are not added in this section.
+### Step 3: Enable Sandbox Mode (Recommended for Development)
+Switch to sandbox mode in your app settings (located in the top left corner). This provides a safe testing environment during development.
 
-![](https://github.com/Komptip/php-tiktok-sdk/blob/main/wiki-media/tiktok-app-dashboard-products.png?raw=true)
+### Step 4: Retrieve Your Credentials
+In the **App Details** section of your app dashboard, you'll find your Client Key and Client Secret.
 
-6. You also should enabled **Authorization scopes** in Scopes section of your app dashboard. Scopes are permissions that your app will request from user. You can read more about scopes [here](https://developers.tiktok.com/doc/tiktok-api-v1-user-info).
+![TikTok App Dashboard](https://github.com/Komptip/php-tiktok-sdk/blob/main/wiki-media/tiktok-app-dashboard.png?raw=true)
 
-![](https://github.com/Komptip/php-tiktok-sdk/blob/main/wiki-media/tiktok-app-dashboard-scopes.png?raw=true)
+### Step 5: Configure Redirect URLs
+In the **Products** section, add your valid redirect URLs. These are the endpoints where TikTok will redirect users after authorization. You can add multiple URLs, but only registered URLs will be accepted by TikTok's API.
 
-7. Last but not least is that while using sandbox mode you will need to add test users in **Sandbox settings** section of your app dashboard. No any real users will be able to authorize your app while you are in sandbox mode except users that you added in sandbox settings.
+![TikTok App Dashboard Products](https://github.com/Komptip/php-tiktok-sdk/blob/main/wiki-media/tiktok-app-dashboard-products.png?raw=true)
 
-![](https://github.com/Komptip/php-tiktok-sdk/blob/main/wiki-media/tiktok-app-dashboard-users.png?raw=true)
+### Step 6: Enable Authorization Scopes
+Configure the **Authorization scopes** in the Scopes section to define what permissions your app will request from users. Learn more about available scopes in the [[TikTok API documentation](https://developers.tiktok.com/doc/tiktok-api-v1-user-info)](https://developers.tiktok.com/doc/tiktok-api-v1-user-info).
 
-### Using the package
+![TikTok App Dashboard Scopes](https://github.com/Komptip/php-tiktok-sdk/blob/main/wiki-media/tiktok-app-dashboard-scopes.png?raw=true)
 
-After installing the package you can instantiate the `PhpTiktokSdk` class and use it to interact with the TikTok API.
+### Step 7: Add Test Users (Sandbox Mode Only)
+When using sandbox mode, add test users in the **Sandbox settings** section. Only these users will be able to authorize your app while in sandbox mode.
+
+![TikTok App Dashboard Users](https://github.com/Komptip/php-tiktok-sdk/blob/main/wiki-media/tiktok-app-dashboard-users.png?raw=true)
+
+## Using the Package
+
+### Basic Initialization
+
+After installing the package, create an instance of the `PhpTiktokSdk` class:
 
 ```php
 use Komptip\PhpTiktokSdk\PhpTiktokSdk;
@@ -33,26 +45,39 @@ use Komptip\PhpTiktokSdk\PhpTiktokSdk;
 $clientKey = 'your-client-key';
 $clientSecret = 'your-client-secret';
 
-$service = new PhpTiktokSdk(clientKey: $clientKey, clientSecret: $clientSecret);
+$service = new PhpTiktokSdk(
+    clientKey: $clientKey, 
+    clientSecret: $clientSecret
+);
 ```
 
-### Configuring redirect URI
+### Configuring Redirect URI
 
-For some of methods you will need a redirect URI (Such as `createAuthUrl` or `getAccessToken` for example). You can pass it directly to the method or set it in the constructor.
+Some methods require a redirect URI (such as `createAuthUrl` or `getAccessToken`). You can configure this in several ways:
 
+**Option 1: Set in constructor**
 ```php
-$service = new PhpTiktokSdk(clientKey: $clientKey, clientSecret: $clientSecret, redirectUri: 'https://example.com/callback');
+$service = new PhpTiktokSdk(
+    clientKey: $clientKey, 
+    clientSecret: $clientSecret, 
+    redirectUri: 'https://example.com/callback'
+);
 ```
 
-or 
-
+**Option 2: Set using method**
 ```php
-$service = new PhpTiktokSdk(clientKey: $clientKey, clientSecret: $clientSecret);
+$service = new PhpTiktokSdk(
+    clientKey: $clientKey, 
+    clientSecret: $clientSecret
+);
 $service->setRedirectUri('https://example.com/callback');
 ```
 
-Otherwise you will need to pass it directly to the method.
-
+**Option 3: Pass directly to method**
 ```php
-$service->createAuthUrl(scopes: [AuthorizationScope::UserInfoBasic], csrfState: 'csrf_state', redirectUri: 'https://example.com/callback');
+$service->createAuthUrl(
+    scopes: [AuthorizationScope::UserInfoBasic], 
+    csrfState: 'csrf_state', 
+    redirectUri: 'https://example.com/callback'
+);
 ```
