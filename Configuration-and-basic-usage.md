@@ -5,7 +5,7 @@
 To use this package, you'll need to obtain TikTok Client Key and Client Secret credentials by setting up a TikTok developer account.
 
 ### Step 1: Create Your Developer Account
-Visit the [[TikTok for Developers](https://developers.tiktok.com/)](https://developers.tiktok.com/) portal and create a new account.
+Visit the [TikTok for Developers](https://developers.tiktok.com/) portal and create a new account.
 
 ### Step 2: Create a New App
 Navigate to your dashboard and create a new application.
@@ -24,7 +24,7 @@ In the **Products** section, add your valid redirect URLs. These are the endpoin
 ![TikTok App Dashboard Products](https://github.com/Komptip/php-tiktok-sdk/blob/main/wiki-media/tiktok-app-dashboard-products.png?raw=true)
 
 ### Step 6: Enable Authorization Scopes
-Configure the **Authorization scopes** in the Scopes section to define what permissions your app will request from users. Learn more about available scopes in the [[TikTok API documentation](https://developers.tiktok.com/doc/tiktok-api-v1-user-info)](https://developers.tiktok.com/doc/tiktok-api-v1-user-info).
+Configure the **Authorization scopes** in the Scopes section to define what permissions your app will request from users. Learn more about available scopes in the [TikTok API documentation](https://developers.tiktok.com/doc/tiktok-api-v1-user-info).
 
 ![TikTok App Dashboard Scopes](https://github.com/Komptip/php-tiktok-sdk/blob/main/wiki-media/tiktok-app-dashboard-scopes.png?raw=true)
 
