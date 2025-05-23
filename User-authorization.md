@@ -1,26 +1,31 @@
 # User Authorization
 
-User authorization using TikTok is actually very simple. If you ever did a OAuth flow you are already familiar with the process. If you didn't, don't worry. It's really simple.
-![](https://github.com/Komptip/php-tiktok-sdk/blob/main/wiki-media/auth-flow-schema.png?raw=true)
+User authorization with TikTok follows the standard OAuth 2.0 flow. If you've implemented OAuth before, this process will be familiar. If not, don't worry—it's straightforward to implement.
 
-**Here is short breakdown of the process:**
-1. User goes to your app (For example clicks "Login with TikTok" button)
-2. Your app generates authorization URL and returns it to the user
-3. User browser is redirected to TikTok, where he/she logs in and authorizes your app
-4. TikTok will redirect user back to your app with authorization code as GET parameter
-5. With this authorization code you can request access token from TikTok for this user
-6. TikTok will return access token to you
-7. You can now use access token to make requests to TikTok API on behalf of this user (For example get user name, bio, followers count, etc.)
-8. TikTok gives you back data you requested
+![OAuth Flow Diagram](https://github.com/Komptip/php-tiktok-sdk/blob/main/wiki-media/auth-flow-schema.png?raw=true)
 
-## Lets break it down step by step
+## Authorization Flow Overview
 
-#### Step 1. Generate authorization URL
-After user clicks "Login with TikTok" button, you need to generate authorization URL (2nd step on image above).
+The authorization process consists of eight steps:
 
-For proper authorization URL you need to specify three things: scopes, redirect URI and CSRF state. Scopes are permissions you want to request from user. Full list of scopes can be found [here](https://developers.tiktok.com/doc/tiktok-api-v1-user-info).
+1. **User initiates login** - User clicks "Login with TikTok" in your app
+2. **Generate authorization URL** - Your app creates a TikTok authorization URL
+3. **User authorizes** - User is redirected to TikTok to log in and grant permissions
+4. **Authorization code returned** - TikTok redirects back with an authorization code
+5. **Request access token** - Your app exchanges the code for an access token
+6. **Access token received** - TikTok returns the access token
+7. **Make API requests** - Use the token to request user data from TikTok's API
+8. **Receive user data** - TikTok returns the requested information
 
-CSRF state is random string you generate and use to verify that request is coming from your app. You will need to store this state somewhere (For example in session) to verify it later.
+## Implementation Guide
+
+### Step 1: Generate Authorization URL
+
+When a user clicks "Login with TikTok", generate an authorization URL with three required components:
+
+- **Scopes**: Permissions you're requesting from the user
+- **Redirect URI**: Where TikTok should send the user after authorization
+- **CSRF State**: A random string to verify the request authenticity
 
 ```php
 use Komptip\PhpTiktokSdk\PhpTiktokSdk;
@@ -29,8 +34,12 @@ use Komptip\PhpTiktokSdk\AuthorizationScope;
 $clientKey = 'your-client-key';
 $clientSecret = 'your-client-secret';
 
-$service = new PhpTiktokSdk(clientKey: $clientKey, clientSecret: $clientSecret);
+$service = new PhpTiktokSdk(
+    clientKey: $clientKey, 
+    clientSecret: $clientSecret
+);
 
+// Define the permissions you need
 $scopes = [
     AuthorizationScope::UserInfoBasic,
     AuthorizationScope::UserInfoProfile,
@@ -39,48 +48,83 @@ $scopes = [
 
 $redirectUri = 'https://your-app.com/tiktok-redirect';
 
-// Cryptographically secure random string, 
-// You should store this state somewhere (For example in session or database) to verify it later
+// Generate a cryptographically secure random state
+// Store this in your session or database for later verification
 $csrfState = $service->createCsrfState();
 
-$authUrl = $service->createAuthUrl(scopes: $scopes, csrfState: $csrfState, redirectUri: $redirectUri);
+$authUrl = $service->createAuthUrl(
+    scopes: $scopes, 
+    csrfState: $csrfState, 
+    redirectUri: $redirectUri
+);
 
-// Return this URL to the user
+// Redirect the user to this URL
 ```
 
-##### CSRF state is EXPOSED to end user! Dont use it to store sensitive data like access tokens or user IDs!
+> **Security Note**: The CSRF state is visible to end users in the URL. Never store sensitive data like access tokens or user IDs in the state parameter.
 
-#### Step 2. Receive authorization code
+### Step 2: Handle the Authorization Response
 
-After user authorizes your app, TikTok will redirect user back to your app with authorization code as GET parameter. You need to verify that request is coming from TikTok and that CSRF state is correct.
+After the user authorizes your app, TikTok redirects them back to your specified redirect URI with the authorization code and state as URL parameters.
 
 ```php
-$storedCsrfState = // Get stored CSRF state from session or database
+// Retrieve the stored CSRF state from your session or database
+$storedCsrfState = $_SESSION['tiktok_csrf_state']; // Example using sessions
 
+// Verify the CSRF state to prevent attacks
 if ($_GET['state'] !== $storedCsrfState) {
-    die('Invalid CSRF state');
+    throw new Exception('Invalid CSRF state - possible security breach');
 }
 
+// Extract the authorization code
 $authorizationCode = $_GET['code'];
 ```
 
-#### Step 3. Get access token
+### Step 3: Exchange Code for Access Token
 
-Now when you have authorization code, you can request access token from TikTok for this user.
+Use the authorization code to request an access token from TikTok:
 
 ```php
-$accessToken = $service->getAccessToken(authorizationCode: $authorizationCode)['access_token'];
+$tokenResponse = $service->getAccessToken(authorizationCode: $authorizationCode);
+$accessToken = $tokenResponse['access_token'];
+
 ```
 
-#### Step 4. Use access token to make requests to TikTok API
+### Step 4: Make API Requests
 
-Now when you have access token, you can use it to make requests to TikTok API on behalf of this user.
+With the access token, you can now make requests to TikTok's API on behalf of the user:
 
 ```php
 use Komptip\PhpTiktokSdk\UserField;
 
-$userInfo = $service->getUserInfo(authorizationCode: $accessToken, fields: UserField::cases());
+// Request user information with all available fields
+$userInfo = $service->getUserInfo(
+    accessToken: $accessToken, 
+    fields: UserField::cases()
+);
+
+// Or request specific fields only
+$basicInfo = $service->getUserInfo(
+    accessToken: $accessToken, 
+    fields: [
+        UserField::OPEN_ID,
+        UserField::DISPLAY_NAME,
+        UserField::AVATAR_URL
+    ]
+);
 ```
 
-**UserField** in example above is enum that contains all available fields you can request from TikTok. You can find full list of fields [here](https://github.com/Komptip/php-tiktok-sdk/blob/main/src/UserField.php). Remember that you can only request fields that you have permission to. For example if you didn't request `user.info.stats` scope, you won't be able to request `follower_count` field.
-You can find full list of scopes [here](https://developers.tiktok.com/doc/tiktok-api-v1-user-info).
+## Important Notes
+
+**Scope Permissions**: You can only request user fields that correspond to the scopes you were granted during authorization. For example:
+- To access `follower_count`, you need the `user.info.stats` scope
+- To access profile information, you need the `user.info.profile` scope
+
+**Available Resources**:
+- [[Complete list of authorization scopes](https://developers.tiktok.com/doc/tiktok-api-v1-user-info)](https://developers.tiktok.com/doc/tiktok-api-v1-user-info)
+- [[All available user fields](https://github.com/Komptip/php-tiktok-sdk/blob/main/src/UserField.php)](https://github.com/Komptip/php-tiktok-sdk/blob/main/src/UserField.php)
+
+**Security Best Practices**:
+- Always verify the CSRF state to prevent cross-site request forgery attacks
+- Store access tokens securely and never expose them in client-side code
+- Handle token expiration and refresh tokens appropriately for long-term access
