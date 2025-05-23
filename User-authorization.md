@@ -123,8 +123,3 @@ $basicInfo = $service->getUserInfo(
 **Available Resources**:
 - [[Complete list of authorization scopes](https://developers.tiktok.com/doc/tiktok-api-v1-user-info)](https://developers.tiktok.com/doc/tiktok-api-v1-user-info)
 - [[All available user fields](https://github.com/Komptip/php-tiktok-sdk/blob/main/src/UserField.php)](https://github.com/Komptip/php-tiktok-sdk/blob/main/src/UserField.php)
-
-**Security Best Practices**:
-- Always verify the CSRF state to prevent cross-site request forgery attacks
-- Store access tokens securely and never expose them in client-side code
-- Handle token expiration and refresh tokens appropriately for long-term access
