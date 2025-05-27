@@ -94,6 +94,10 @@ $accessToken = $tokenResponse['access_token'];
 
 With the access token, you can now make requests to TikTok's API on behalf of the user:
 
+#### Getting user information
+
+For getting user information you can use `getUserInfo` method. It accepts two parameters: `accessToken` and `fields`. `fields` is an array of `UserField` enum values. You can pass all available fields using `UserField::cases()` method, or specify only the fields you need.
+
 ```php
 use Komptip\PhpTiktokSdk\UserField;
 
@@ -107,10 +111,55 @@ $userInfo = $service->getUserInfo(
 $basicInfo = $service->getUserInfo(
     accessToken: $accessToken, 
     fields: [
-        UserField::OPEN_ID,
-        UserField::DISPLAY_NAME,
-        UserField::AVATAR_URL
+        UserField::OpenID,
+        UserField::DisplayName,
+        UserField::AvatarURL
     ]
+);
+```
+
+#### Getting user videos
+
+TikTok supports two endpoints for getting user videos: `/v2/video/list/` and `/v2/video/query/`
+
+[`/v2/video/list`](https://developers.tiktok.com/doc/tiktok-api-v2-video-list?enter_method=left_navigation) is represented by `getUserVideos` method. It has 4 arguments:
+- `accessToken`, 
+- `fields` which is an array of `VideoField` enum values, similar to `UserField` in `getUserInfo` method
+- `maxCount` which is the maximum number of videos to return per request. Min value is 1, max value is 20. (Optional, default is 10)
+- `cursor` which is used for pagination. If you want to get the next page of results, you need to pass the `cursor` value from the previous response to this argument. If you want to get the first page, you can omit this argument or pass `null` to it. (Optional)
+
+```php
+use Komptip\PhpTiktokSdk\VideoField;
+
+$basicVideos = $service->getUserVideos(
+    accessToken: $accessToken, 
+    fields: [
+        VideoField::ID,
+        VideoField::Title,
+        VideoField::LikeCount
+    ]
+);
+```
+
+
+#### Querying user videos
+
+[`/v2/video/query`](https://developers.tiktok.com/doc/tiktok-api-v2-video-query?enter_method=left_navigation) is represented by `queryUserVideos` method. It has 3 arguments:
+- `accessToken`, 
+- `fields` which is an array of `VideoField` enum values
+- `videoIds` which is an array of video IDs to query
+
+```php
+use Komptip\PhpTiktokSdk\VideoField;
+
+$basicVideos = $service->queryUserVideos(
+    accessToken: $accessToken, 
+    fields: [
+        VideoField::ID,
+        VideoField::Title,
+        VideoField::LikeCount
+    ],
+    videoIds: ['7077642457847991554', '7080217258529737986']
 );
 ```
 
@@ -123,3 +172,4 @@ $basicInfo = $service->getUserInfo(
 **Available Resources**:
 - [Complete list of authorization scopes](https://developers.tiktok.com/doc/tiktok-api-v1-user-info)
 - [All available user fields](https://github.com/Komptip/php-tiktok-sdk/blob/main/src/UserField.php)
+- [All available video fields](https://github.com/Komptip/php-tiktok-sdk/blob/main/src/VideoField.php)
